@@ -1,0 +1,536 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Furniro Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: #fff;
+      color: #333;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 5%;
+      border-bottom: 1px solid #ddd;
+    }
+
+    header nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: #333;
+    }
+
+    .hero {
+      background: url('https://via.placeholder.com/1200x300') center/cover no-repeat;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      color: #333;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 5%;
+      background: #f8f8f8;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 30px;
+      padding: 40px 5%;
+    }
+
+    .product {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .product img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 15px;
+    }
+
+    .product-info h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .product-info p {
+      font-size: 14px;
+      color: #777;
+    }
+
+    .product-info .price {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: crimson;
+      color: white;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    .badge.new {
+      background: teal;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h2>Furniro</h2>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Shop</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </nav>
+    <div>
+      <span>👤</span>
+      <span>❤️</span>
+      <span>🛒</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Shop</h1>
+  </section>
+
+  <section class="controls">
+    <div>Showing 1–18 of 32 results</div>
+    <div>
+      Show
+      <select>
+        <option>16</option>
+        <option>32</option>
+      </select>
+      Sort by
+      <select>
+        <option>Default</option>
+        <option>Price</option>
+      </select>
+    </div>
+  </section>
+
+  <section style="padding: 20px 5%;">
+  <h2>Add New Product</h2>
+  <form id="productForm" style="display: grid; gap: 10px; max-width: 400px;">
+    <input type="text" placeholder="Title" id="title" required />
+    <input type="text" placeholder="Description" id="description" required />
+    <input type="number" placeholder="Price" id="price" required />
+    <input type="text" placeholder="Image URL" id="imgurl" required />
+    <button type="submit" style="padding: 10px; background-color: #333; color: #fff;">Add Product</button>
+  </form>
+</section>
+
+  <section class="products">
+  </section>
+  <script>
+  async function fetchProducts() {
+    try {
+      const response = await fetch('http://localhost:8080/');
+      const products = await response.json();
+      const container = document.querySelector('.products');
+      container.innerHTML = '';
+
+      products.forEach(p => {
+        const productCard = `
+          <div class="product">
+            <img src="${p.imgurl}" alt="${p.title}" />
+            <div class="product-info">
+              <h3>${p.title}</h3>
+              <p>${p.description}</p>
+              <p class="price">Rp ${p.price.toLocaleString('id-ID')}</p>
+            </div>
+          </div>
+        `;
+        container.innerHTML += productCard;
+      });
+    } catch (err) {
+      console.error('Failed to fetch products:', err);
+    }
+  }
+  // fetchProducts() is already defined...
+
+  // Add new product
+  const form = document.getElementById('productForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const newProduct = {
+      title: document.getElementById('title').value,
+      description: document.getElementById('description').value,
+      price: parseFloat(document.getElementById('price').value),
+      imgurl: document.getElementById('imgurl').value,
+    };
+
+    try {
+      const res = await fetch('http://localhost:8080/create-product', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(newProduct),
+      });
+
+      if (!res.ok) throw new Error('Failed to add product');
+
+      form.reset(); // clear form fields
+      fetchProducts(); // reload product list
+    } catch (err) {
+      console.error('Error:', err);
+      alert('Error adding product');
+    }
+  });
+
+  // Call the function when the page loads
+  window.onload = fetchProducts;
+</script>
+
+</body>
+
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Furniro Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: #fff;
+      color: #333;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 5%;
+      border-bottom: 1px solid #ddd;
+    }
+
+    header nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: #333;
+    }
+
+    .hero {
+      background: url('https://via.placeholder.com/1200x300') center/cover no-repeat;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      color: #333;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 5%;
+      background: #f8f8f8;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 30px;
+      padding: 40px 5%;
+    }
+
+    .product {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .product img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 15px;
+    }
+
+    .product-info h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .product-info p {
+      font-size: 14px;
+      color: #777;
+    }
+
+    .product-info .price {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: crimson;
+      color: white;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    .badge.new {
+      background: teal;
+    }
+
+    #addProductBtn {
+      margin: 30px 5%;
+      padding: 10px 20px;
+      background-color: #333;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #productFormContainer {
+      display: none;
+      background-color: #f9f9f9;
+      padding: 20px 5%;
+    }
+
+    #productForm {
+      display: grid;
+      gap: 10px;
+      max-width: 400px;
+    }
+
+    #productForm input,
+    #productForm button {
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    #productForm button {
+      background-color: #333;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h2>Furniro</h2>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Shop</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </nav>
+    <div>
+      <span>👤</span>
+      <span>❤️</span>
+      <span>🛒</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Shop</h1>
+  </section>
+
+  <section class="controls">
+    <div>Showing 1–18 of 32 results</div>
+    <div>
+      Show
+      <select>
+        <option>16</option>
+        <option>32</option>
+      </select>
+      Sort by
+      <select>
+        <option>Default</option>
+        <option>Price</option>
+      </select>
+    </div>
+  </section>
+
+  <button id="addProductBtn">Add Product</button>
+
+  <section id="productFormContainer">
+    <form id="productForm">
+      <input type="text" placeholder="Title" id="title" required />
+      <input type="text" placeholder="Description" id="description" required />
+      <input type="number" placeholder="Price" id="price" required />
+      <input type="text" placeholder="Image URL" id="imgurl" required />
+      <button type="submit">Submit</button>
+    </form>
+  </section>
+
+  <section class="products">
+    <div class="product">
+      <span class="badge">-30%</span>
+      <img src="https://via.placeholder.com/300x250" alt="Sytherine" />
+      <div class="product-info">
+        <h3>Sytherine</h3>
+        <p>Stylish cafe chair</p>
+        <p class="price">Rp 2.500.000</p>
+      </div>
+    </div>
+
+    <div class="product">
+      <img src="https://via.placeholder.com/300x250" alt="Leviosa" />
+      <div class="product-info">
+        <h3>Leviosa</h3>
+        <p>Stylish cafe chair</p>
+        <p class="price">Rp 2.500.000</p>
+      </div>
+    </div>
+
+    <div class="product">
+      <span class="badge">-50%</span>
+      <img src="https://via.placeholder.com/300x250" alt="Lolito" />
+      <div class="product-info">
+        <h3>Lolito</h3>
+        <p>Luxury big sofa</p>
+        <p class="price">Rp 7.000.000</p>
+      </div>
+    </div>
+
+    <div class="product">
+      <span class="badge new">New</span>
+      <img src="https://via.placeholder.com/300x250" alt="Respira" />
+      <div class="product-info">
+        <h3>Respira</h3>
+        <p>Outdoor bar table and stool</p>
+        <p class="price">Rp 500.000</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    async function fetchProducts() {
+      try {
+        const response = await fetch('http://localhost:8080/');
+        const products = await response.json();
+        const container = document.querySelector('.products');
+        container.innerHTML = '';
+
+        products.forEach(p => {
+          const productCard = `
+            <div class="product">
+              <img src="${p.imgurl}" alt="${p.title}" />
+              <div class="product-info">
+                <h3>${p.title}</h3>
+                <p>${p.description}</p>
+                <p class="price">Rp ${p.price.toLocaleString('id-ID')}</p>
+              </div>
+            </div>
+          `;
+          container.innerHTML += productCard;
+        });
+      } catch (err) {
+        console.error('Failed to fetch products:', err);
+      }
+    }
+
+    window.onload = fetchProducts;
+
+    const form = document.getElementById('productForm');
+    const formContainer = document.getElementById('productFormContainer');
+    const addBtn = document.getElementById('addProductBtn');
+
+    addBtn.addEventListener('click', () => {
+      formContainer.style.display = formContainer.style.display === 'none' || formContainer.style.display === '' ? 'block' : 'none';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const newProduct = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        price: parseFloat(document.getElementById('price').value),
+        imgurl: document.getElementById('imgurl').value,
+      };
+
+      try {
+        const res = await fetch('http://localhost:8080/create-product', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(newProduct),
+        });
+
+        if (!res.ok) throw new Error('Failed to add product');
+
+        form.reset();
+        formContainer.style.display = 'none';
+        fetchProducts();
+      } catch (err) {
+        console.error('Error:', err);
+        alert('Error adding product');
+      }
+    });
+  </script>
+</body>
+
+</html>
